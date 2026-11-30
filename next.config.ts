@@ -1,6 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // 2026-11-30: Search Console reported "Duplicate without user-selected
+  // canonical". Every indexable page declares a canonical, but pages that build
+  // it in generateMetadata (providers, listings, model histories, register,
+  // events) stream their metadata, so crawlers not on Next's HTML-limited list
+  // may not see the canonical in the initial <head>. Listing a bot here makes
+  // it get blocking metadata in <head>. This setting REPLACES Next's default
+  // list, so the default's Google, Bing, Twitter and Slack agents are kept, and
+  // the AI crawlers robots.txt welcomes (none run JavaScript) are added.
+  htmlLimitedBots:
+    /Googlebot|Google-InspectionTool|Storebot-Google|GoogleOther|[\w-]+-Google|Google-[\w-]+|Bingbot|BingPreview|msnbot|Slurp|DuckDuckBot|DuckAssistBot|Applebot|YandexBot|Baiduspider|facebookexternalhit|facebookcatalog|meta-externalagent|FacebookBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|redditbot|Pinterest|SkypeUriPreview|Chrome-Lighthouse|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|Claude-SearchBot|anthropic-ai|PerplexityBot|Perplexity-User|Amazonbot|CCBot|cohere-ai|YouBot|MistralAI-User|ia_archiver/i,
   images: {
     remotePatterns: [
       {
