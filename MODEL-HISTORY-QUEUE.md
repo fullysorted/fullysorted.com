@@ -48,8 +48,8 @@ File path is `src/lib/data/model-seed-<file stem>.ts`.
 | 31 | written 2026-11-29 | plymouth/road-runner-1968-70 | road-runner-1968-70 | seedRoadRunner196870 | Plymouth | Road Runner | First generation | 1968-1970 | 383, 440 Six Barrel, Hemi, the horn. The Superbird has its own page. Production by engine from at least two sources. |
 | 32 | written 2026-11-30 | alfa-romeo/gtv-105 | gtv-105 | seedGtv105 | Alfa Romeo | GTV | 105 Series | 1965-1974 | Sprint GT, GT Veloce, 1750 and 2000 GTV, SPICA injection on US cars. The 105 Spider has its own page. |
 | 33 | written 2026-11-30 | volkswagen/thing-type-181 | thing-type-181 | seedThingType181 | Volkswagen | Thing | Type 181 | 1973-1974 | Two US model years, Acapulco edition, why US sales ended (cite the regulation from a source). |
-| 34 | queued | jeep/wrangler-tj | wrangler-tj | seedWranglerTj | Jeep | Wrangler | TJ | 1997-2006 | Coil springs, Rubicon from 2003, Unlimited (LJ) 2004-06. Frame rust. |
-| 35 | queued | mg/mga | mga | seedMga | MG | MGA | | 1956-1962 | 1500, 1600, Mk II, Twin Cam and its reputation, coupe. The MGB has its own page. |
+| 34 | written 2026-12-01 | jeep/wrangler-tj | wrangler-tj | seedWranglerTj | Jeep | Wrangler | TJ | 1997-2006 | Coil springs, Rubicon from 2003, Unlimited (LJ) 2004-06. Frame rust. |
+| 35 | written 2026-12-01 | mg/mga | mga | seedMga | MG | MGA | | 1956-1962 | 1500, 1600, Mk II, Twin Cam and its reputation, coupe. The MGB has its own page. |
 | 36 | queued | toyota/land-cruiser-100 | land-cruiser-100 | seedLandCruiser100 | Toyota | Land Cruiser | 100 Series | 1998-2007 | 2UZ-FE, AHC suspension, Lexus LX 470 in a sentence. The FJ40, 60 and 80 have their own pages. |
 | 37 | queued | buick/riviera-1963-65 | riviera-1963-65 | seedRiviera196365 | Buick | Riviera | First generation | 1963-1965 | Bill Mitchell's design story from sources, the 1965 Gran Sport and clamshell headlights. |
 | 38 | queued | nissan/skyline-r33 | skyline-r33 | seedSkylineR33 | Nissan | Skyline GT-R | R33 | 1995-1998 | Never sold new in the US: say so, and give import eligibility by build date from the government source. The R32 and R34 have their own pages. |
