@@ -184,6 +184,7 @@ import { seedWranglerTj } from '@/lib/data/model-seed-wrangler-tj';
 import { seedMga } from '@/lib/data/model-seed-mga';
 import { seedLandCruiser100 } from '@/lib/data/model-seed-land-cruiser-100';
 import { seedRiviera196365 } from '@/lib/data/model-seed-riviera-1963-65';
+import { seedSkylineR33 } from '@/lib/data/model-seed-skyline-r33';
 // All researched model drafts to seed (status='draft' for human review).
 // Ferrari wave (2026-09-02) sits at indices 73-84: seed with ?offset=73&limit=6 then ?offset=79&limit=6.
 const SEEDS = [seed964, seed240z, seed993, seedE30M3, seed308, seedSupraA80, seedNsx, seedCorvetteC2, seedMustang1stGen, seed930Turbo, seedRx7Fd, seedETypeS1, seedBronco1stGen, seedFj40, seedW113Pagoda, seedBmw2002, seedSkylineR34, seedCountach, seedTestarossa, seedShelbyCobra, seedDeLoreanDmc12, seedBmwIsetta, seedAmphicar770, seed356, seedCitroenDs,
@@ -213,7 +214,7 @@ const SEEDS = [seed964, seed240z, seed993, seedE30M3, seed308, seedSupraA80, see
   seedSilverShadow, seedRoadRunner196870,
   seedGtv105, seedThingType181,
   seedWranglerTj, seedMga,
-  seedLandCruiser100, seedRiviera196365];
+  seedLandCruiser100, seedRiviera196365, seedSkylineR33];
 
 // Auth: header x-admin-secret OR signed fs_admin session cookie (matches other admin routes).
 const isAuthorized = isAdminRequest;
