@@ -275,6 +275,9 @@ export default function TeamDashboard() {
   // time. /api/team/invite allows 100 sends an hour, so one run stops at 90.
   const BULK_CAP = 90;
   const [bulk, setBulk] = useState<{ running: boolean; sent: number; skipped: number; failed: number; note: string } | null>(null);
+  // Two-press confirm. A browser confirm() box is skipped by embedded and
+  // automated browsers, which made this button do nothing.
+  const [bulkArmed, setBulkArmed] = useState(false);
 
   async function sendAllInvites() {
     const rows = providers.filter((p) => p.outreach_status === "staged" && !!p.claim_token);
@@ -289,7 +292,12 @@ export default function TeamDashboard() {
     const msg = extra > 0
       ? `Send invites to ${batch.length} shops now? ${extra} more will be left for a run in an hour (the limit is 100 an hour).`
       : `Send invites to ${batch.length} shops?`;
-    if (!confirm(msg)) return;
+    if (!bulkArmed) {
+      setBulkArmed(true);
+      setBulk({ running: false, sent: 0, skipped: noEmail, failed: 0, note: `${msg} Press the button again to confirm.` });
+      return;
+    }
+    setBulkArmed(false);
 
     let sent = 0, failed = 0, inARow = 0;
     const skipped = noEmail;
@@ -875,7 +883,7 @@ export default function TeamDashboard() {
               style={{ backgroundColor: "#1E6091" }}
             >
               {bulk?.running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-              Send invites to everyone in this tab
+              {bulkArmed ? "Press again to send" : "Send invites to everyone in this tab"}
             </button>
             {bulk && (
               <p className="text-sm text-text-secondary">
