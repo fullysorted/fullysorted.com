@@ -68,7 +68,22 @@ export async function PATCH(request: NextRequest) {
   const { neon } = await import('@neondatabase/serverless');
   const sql = neon(process.env.DATABASE_URL);
 
-  const { id, status, adminNotes } = await request.json();
+  const { id, ids, status, adminNotes } = await request.json();
+
+  // Bulk archive for the junk cleanup on /admin/messages. Archive only: a
+  // list of ids can never be used to mark messages replied or change notes.
+  if (Array.isArray(ids)) {
+    const clean = ids.map((n: unknown) => Number(n)).filter((n: number) => Number.isInteger(n) && n > 0).slice(0, 500);
+    if (clean.length === 0 || status !== 'archived') {
+      return NextResponse.json({ error: 'ids with status archived required' }, { status: 400 });
+    }
+    const done = await sql`
+      UPDATE messages SET status = 'archived'
+      WHERE id = ANY(${clean}::int[]) AND status <> 'archived'
+      RETURNING id
+    `;
+    return NextResponse.json({ archived: done.length });
+  }
 
   if (!id) {
     return NextResponse.json({ error: 'id required' }, { status: 400 });
