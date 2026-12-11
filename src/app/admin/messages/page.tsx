@@ -50,6 +50,23 @@ function providerSlugOf(msg: { listing_slug: string | null }): string | null {
   return s && s.startsWith("provider:") ? s.slice("provider:".length) : null;
 }
 
+/**
+ * Likely junk: the random-letter bot, sales pitches with an opt-out line or a
+ * booking link, and our own test messages. Only ever a suggestion. The names
+ * are listed before anything is archived, and archived messages stay under
+ * the Archived filter.
+ */
+function isLikelyJunk(msg: { type: string; status: string; sender_name: string; message_text: string }): boolean {
+  if (msg.status === "archived" || msg.status === "replied") return false;
+  const name = (msg.sender_name || "").trim();
+  if (/^(QA Test|E2E Tester)$/i.test(name)) return true;
+  if (msg.type !== "contact") return false;
+  const t = (msg.message_text || "").trim();
+  if (t.length >= 10 && /^[A-Za-z]+$/.test(t)) return true;
+  if (/opt[ -]?out|reply stop|respond with stop|calendly\.com|reply "no"/i.test(t)) return true;
+  return (t.match(/https?:\/\//g) || []).length >= 3;
+}
+
 function MessagesContent() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
@@ -58,6 +75,8 @@ function MessagesContent() {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [updating, setUpdating] = useState<number | null>(null);
   const [noteInputs, setNoteInputs] = useState<Record<number, string>>({});
+  const [junkArmed, setJunkArmed] = useState(false);
+  const [junkNote, setJunkNote] = useState("");
   const [askResult, setAskResult] = useState<{ id: number; msg: string; err?: boolean } | null>(null);
 
   const load = useCallback(async () => {
@@ -84,6 +103,21 @@ function MessagesContent() {
     });
     await load();
     setUpdating(null);
+  }
+
+  async function archiveJunk(ids: number[]) {
+    if (ids.length === 0) return;
+    if (!junkArmed) { setJunkArmed(true); return; }
+    setJunkArmed(false);
+    setJunkNote("");
+    const res = await fetch("/api/admin/messages", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids, status: "archived" }),
+    });
+    const d = await res.json().catch(() => ({}));
+    setJunkNote(res.ok ? `Archived ${d.archived ?? 0}. They are under the Archived filter.` : (d.error || "Could not archive those."));
+    await load();
   }
 
   // Ask the person who sent this inquiry to review the shop they contacted.
@@ -125,6 +159,7 @@ function MessagesContent() {
   }
 
   const unreadCount = messages.filter(m => m.status === "new").length;
+  const junk = messages.filter(isLikelyJunk);
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
@@ -178,6 +213,24 @@ function MessagesContent() {
           </div>
         </div>
       </div>
+
+      {(junk.length > 0 || junkNote) && (
+        <div className="bg-white border border-border rounded-xl p-4 space-y-2">
+          {junk.length > 0 && (
+            <>
+              <p className="text-sm font-semibold text-foreground">Likely junk in this view: {junk.length}</p>
+              <p className="text-xs text-text-secondary break-words">{junk.map((m) => m.sender_name).join(", ")}</p>
+              <button
+                onClick={() => archiveJunk(junk.map((m) => m.id))}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-border text-text-secondary hover:bg-surface transition-colors"
+              >
+                <Archive className="w-3.5 h-3.5" /> {junkArmed ? `Press again to archive ${junk.length}` : `Archive these ${junk.length}`}
+              </button>
+            </>
+          )}
+          {junkNote && <p className="text-sm text-text-secondary">{junkNote}</p>}
+        </div>
+      )}
 
       {/* Messages list */}
       {loading ? (
