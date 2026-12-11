@@ -253,7 +253,7 @@ export default async function ModelPage({ params }: Props) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={m.hero_photo}
-                alt={`${m.make} ${m.model}${generation ? ` (${generation})` : ""}`}
+                alt={modelDisplayName(m)}
                 className="w-full aspect-[3/2] object-cover rounded-2xl"
                 style={{ background: "#eee" }}
               />

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth, SignInButton } from '@clerk/nextjs';
+import { generationSuffix } from '@/lib/model-name';
 
 /**
  * "What have you got?"
@@ -182,7 +183,7 @@ export function StableIntake() {
                 className="font-medium text-accent hover:underline"
               >
                 {result.modelPage.make} {result.modelPage.model}
-                {result.modelPage.generation ? ` (${result.modelPage.generation})` : ''}
+                {generationSuffix(result.modelPage.model, result.modelPage.generation)}
                 {result.modelPage.yearStart
                   ? `, ${result.modelPage.yearStart}${result.modelPage.yearEnd ? `–${result.modelPage.yearEnd}` : ''}`
                   : ''}
@@ -211,7 +212,7 @@ export function StableIntake() {
                     }`}
                     aria-pressed={chosen?.slug === m.slug}
                   >
-                    {m.model}{m.generation ? ` (${m.generation})` : ''}
+                    {m.model}{generationSuffix(m.model, m.generation)}
                   </button>
                 ))}
               </div>

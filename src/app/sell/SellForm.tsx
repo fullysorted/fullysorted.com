@@ -13,6 +13,7 @@ import {
 import PhotoUploader from '@/components/upload/PhotoUploader';
 import { LISTING_TIERS, type ListingTier, getMaxPhotos } from '@/lib/listing-tiers';
 import { SELLER_TYPES, DEALER_ATTESTATION, type SellerType } from '@/lib/dealer';
+import { generationSuffix } from '@/lib/model-name';
 
 const CATEGORIES: readonly string[] = LISTING_CATEGORIES;
 const TRANSMISSIONS = ['Manual', 'Automatic'];
@@ -733,7 +734,7 @@ export default function SellForm({ initialCategory = '' }: { initialCategory?: s
                     className="text-accent hover:underline font-medium"
                   >
                     {shownMatch.make} {shownMatch.model}
-                    {shownMatch.generation ? ` (${shownMatch.generation})` : ''}
+                    {generationSuffix(shownMatch.model, shownMatch.generation)}
                   </a>
                   .
                 </span>
@@ -756,7 +757,7 @@ export default function SellForm({ initialCategory = '' }: { initialCategory?: s
                         rel="noopener noreferrer"
                         className="inline-block rounded-full border border-border bg-white px-3 py-1.5 text-sm text-accent hover:border-accent"
                       >
-                        {m.model}{m.generation ? ` (${m.generation})` : ''}
+                        {m.model}{generationSuffix(m.model, m.generation)}
                       </a>
                     </li>
                   ))}

@@ -5,6 +5,7 @@ import { serializeJsonLd } from "@/lib/escape-html";
 import { ListingDetail } from "./ListingDetail";
 import { shareImageUrl } from "@/lib/share";
 import { matchModelPage } from "@/lib/stable/match";
+import { generationSuffix } from '@/lib/model-name';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -133,7 +134,7 @@ export default async function ListingPage({ params }: Props) {
   const lookup = await matchModelPage({ make: vehicle.make, model: vehicle.model, year: vehicle.year || null })
     .catch(() => ({ match: null, alternatives: [] }));
   const history = lookup.match
-    ? { slug: lookup.match.slug, name: `${lookup.match.make} ${lookup.match.model}${lookup.match.generation && !lookup.match.generation.includes(lookup.match.model) ? ` (${lookup.match.generation})` : ''}` }
+    ? { slug: lookup.match.slug, name: `${lookup.match.make} ${lookup.match.model}${generationSuffix(lookup.match.model, lookup.match.generation)}` }
     : null;
 
   const jsonLd = {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Database } from "lucide-react";
-import { getPublishedModelsWithMetaResult } from "@/lib/data/models";
+import { getPublishedModelsWithMetaResult, modelDisplayName } from "@/lib/data/models";
 import { ModelsDirectory } from "./ModelsDirectory";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ResearchNav } from "@/components/research/ResearchNav";
@@ -81,7 +81,7 @@ export default async function ModelsIndexPage() {
       itemListElement: models.map((m, i) => ({
         "@type": "ListItem",
         position: i + 1,
-        name: [m.make, m.model, m.generation && `(${m.generation})`].filter(Boolean).join(" "),
+        name: modelDisplayName(m),
         url: `https://fullysorted.com/research/models/${m.slug}`,
       })),
     },

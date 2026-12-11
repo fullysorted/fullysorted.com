@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Database } from "lucide-react";
-import { getPublishedModelsWithMetaResult } from "@/lib/data/models";
+import { getPublishedModelsWithMetaResult, modelDisplayName } from "@/lib/data/models";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ResearchNav } from "@/components/research/ResearchNav";
 import { ModelCard, MAKE_PAGE_MIN, type ModelCardItem } from "@/components/research/ModelCard";
@@ -98,7 +98,7 @@ export default async function MakePage({ params }: Props) {
       itemListElement: items.map((m, i) => ({
         "@type": "ListItem",
         position: i + 1,
-        name: [m.make, m.model, m.generation && m.generation.toLowerCase() !== m.model.toLowerCase() && `(${m.generation})`].filter(Boolean).join(" "),
+        name: modelDisplayName(m),
         url: `https://fullysorted.com/research/models/${m.slug}`,
       })),
     },
