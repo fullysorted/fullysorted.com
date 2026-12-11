@@ -25,6 +25,10 @@ export default function AdminSeedProvidersPage() {
   const [result, setResult] = useState<Summary | null>(null);
   const [sentInfo, setSentInfo] = useState("");
   const [error, setError] = useState("");
+  // Two-press confirm for a real seed. A browser confirm() box is skipped by
+  // embedded and automated browsers, which made the Seed button do nothing.
+  const [armed, setArmed] = useState("");
+  const [armedNote, setArmedNote] = useState("");
 
   // Handoff from /admin/draft-profile: prefill once, then clear.
   useEffect(() => {
@@ -62,7 +66,13 @@ export default function AdminSeedProvidersPage() {
       return;
     }
 
-    if (!dryRun && !confirm(`Seed ${slice.length} rows (${start + 1} to ${start + slice.length} of ${all.length})?`)) return;
+    const sliceKey = `${start}:${slice.length}:${all.length}`;
+    if (dryRun) setArmed("");
+    else if (armed !== sliceKey) {
+      setArmed(sliceKey);
+      setArmedNote(`Ready to seed ${slice.length} rows (${start + 1} to ${start + slice.length} of ${all.length}). Press the button again to confirm.`);
+      return;
+    } else setArmed("");
 
     setBusy(dryRun ? "dry" : "real");
     try {
@@ -134,10 +144,11 @@ export default function AdminSeedProvidersPage() {
           disabled={!!busy || !text.trim()}
           className="w-full inline-flex items-center justify-center gap-2 h-12 text-base font-semibold text-white rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-60"
         >
-          {busy === "real" && <Loader2 className="w-4 h-4 animate-spin" />} Seed
+          {busy === "real" && <Loader2 className="w-4 h-4 animate-spin" />} {armed ? "Press again to seed" : "Seed"}
         </button>
       </div>
 
+      {armed && <p className="text-sm mt-4 text-foreground">{armedNote}</p>}
       {error && <p className="text-sm mt-4" style={{ color: "#DC2626" }}>{error}</p>}
 
       {result && (
