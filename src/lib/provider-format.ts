@@ -79,3 +79,40 @@ export function formatLocation(raw: string | null | undefined): string {
   const oneCase = !letters || letters === letters.toLowerCase() || letters === letters.toUpperCase();
   return [oneCase ? titleCase(place) : place, ...rest].join(', ');
 }
+
+// Places outside the United States, keyed by what a shop types after the last
+// comma of its location. Only unambiguous spellings: a two-letter code that is
+// also a US state (CA, DE, IN, WA) is always read as the state.
+const COUNTRY_ALIASES: Record<string, string> = {
+  uk: 'United Kingdom', 'u.k.': 'United Kingdom', gb: 'United Kingdom', 'united kingdom': 'United Kingdom',
+  'great britain': 'United Kingdom', england: 'United Kingdom', scotland: 'United Kingdom',
+  wales: 'United Kingdom', 'northern ireland': 'United Kingdom',
+  canada: 'Canada', bc: 'Canada', on: 'Canada', qc: 'Canada', ab: 'Canada', mb: 'Canada', sk: 'Canada',
+  ns: 'Canada', nb: 'Canada', nl: 'Canada', pe: 'Canada', 'british columbia': 'Canada', ontario: 'Canada',
+  quebec: 'Canada', alberta: 'Canada', manitoba: 'Canada', saskatchewan: 'Canada', 'nova scotia': 'Canada',
+  'new brunswick': 'Canada',
+  australia: 'Australia', nsw: 'Australia', vic: 'Australia', qld: 'Australia', tas: 'Australia',
+  'new south wales': 'Australia', victoria: 'Australia', queensland: 'Australia', tasmania: 'Australia',
+  'new zealand': 'New Zealand', nz: 'New Zealand',
+  germany: 'Germany', deutschland: 'Germany', italy: 'Italy', italia: 'Italy', france: 'France',
+  netherlands: 'Netherlands', 'the netherlands': 'Netherlands', belgium: 'Belgium', switzerland: 'Switzerland',
+  austria: 'Austria', spain: 'Spain', portugal: 'Portugal', ireland: 'Ireland', sweden: 'Sweden',
+  norway: 'Norway', denmark: 'Denmark', monaco: 'Monaco', japan: 'Japan', mexico: 'Mexico',
+  uae: 'United Arab Emirates', 'united arab emirates': 'United Arab Emirates', 'south africa': 'South Africa',
+  singapore: 'Singapore', 'hong kong': 'Hong Kong',
+};
+
+/**
+ * The country a location names, for shops outside the United States; null for
+ * a US location and for one that names no country at all. Read from the text
+ * after the last comma, so "Cranleigh, Surrey, UK" is the United Kingdom and
+ * plain "Cranleigh" is null. Never guesses a country from a town name.
+ */
+export function countryOf(raw: string | null | undefined): string | null {
+  const s = (raw ?? '').replace(/\s+/g, ' ').trim().replace(/[.,]+$/, '');
+  if (!s.includes(',')) return null;
+  const last = s.slice(s.lastIndexOf(',') + 1).trim().toLowerCase();
+  if (!last || US_STATES.has(last.toUpperCase()) || STATE_NAMES[last]) return null;
+  if (last === 'usa' || last === 'us' || last === 'united states') return null;
+  return COUNTRY_ALIASES[last] ?? null;
+}

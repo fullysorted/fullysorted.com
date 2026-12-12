@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { formatBusinessName, formatLocation } from '@/lib/provider-format';
+import { formatBusinessName, formatLocation, countryOf } from '@/lib/provider-format';
 import { useSearchParams } from 'next/navigation';
 import { MapPin, Star, Phone, Globe, Shield, Camera, Wrench, Truck, ClipboardCheck, Paintbrush, Hammer, Warehouse, Sparkles, AtSign, Loader2, ArrowRight, Store, Handshake, Armchair, FileText, Gavel } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -538,11 +538,19 @@ export default function ServicesDirectory({ models = [] }: { models?: SearchMode
   // while someone types. Hidden only once the list has loaded.
   const hasAny = (key: string) =>
     key === 'all' || !showCounts || activeCategory === key || providers.some((p) => inCategory(p, key));
+  // The grouped view is the United States by trade, then every other country
+  // under its own heading (2026-12-11). A location that names no country
+  // stays with the US shops: silence is never read as "abroad".
+  const home = pool.filter((p) => countryOf(p.location) === null);
+  const abroad = pool.filter((p) => countryOf(p.location) !== null);
+  const countrySections = Array.from(new Set(abroad.map((p) => countryOf(p.location) as string)))
+    .sort((a, b) => a.localeCompare(b))
+    .map((country) => ({ country, list: abroad.filter((p) => countryOf(p.location) === country) }));
   const tradeSections = TRADE_CHIPS.filter((c) => c.key !== 'all')
-    .map((c) => ({ ...c, list: pool.filter((p) => inCategory(p, c.key)) }))
+    .map((c) => ({ ...c, list: home.filter((p) => inCategory(p, c.key)) }))
     .filter((c) => c.list.length > 0);
   const salesSections = SALES_CHIPS
-    .map((c) => ({ ...c, list: pool.filter((p) => inCategory(p, c.key)) }))
+    .map((c) => ({ ...c, list: home.filter((p) => inCategory(p, c.key)) }))
     .filter((c) => c.list.length > 0);
   const pickCategory = (key: string) => {
     setActiveCategory(key);
@@ -724,6 +732,28 @@ export default function ServicesDirectory({ models = [] }: { models?: SearchMode
                 </div>
                 {salesSections.map((c) => (
                   <CategorySection key={c.key} catKey={c.key} label={c.label} icon={c.icon} providers={c.list} onOnly={pickCategory} />
+                ))}
+              </>
+            )}
+            {countrySections.length > 0 && (
+              <>
+                <div className="mb-6 pt-2" style={{ borderTop: '1px solid rgba(0,0,0,0.1)' }}>
+                  <p className="text-xs font-semibold uppercase tracking-widest text-stone-400 mt-4">Outside the United States</p>
+                </div>
+                {countrySections.map((c) => (
+                  <section key={c.country} className="mb-12 scroll-mt-24">
+                    <div className="mb-5 pb-3" style={{ borderBottom: '1px solid rgba(18,53,42,0.14)' }}>
+                      <h2 className="flex items-center gap-2.5 font-display font-semibold tracking-tight text-2xl text-stone-900">
+                        {c.country}
+                        <span className="text-base font-medium text-stone-400 tabular-nums">{c.list.length}</span>
+                      </h2>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {c.list.map((provider) => (
+                        <ProviderCard key={`country-${provider.id}`} provider={provider} />
+                      ))}
+                    </div>
+                  </section>
                 ))}
               </>
             )}
