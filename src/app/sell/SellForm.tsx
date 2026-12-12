@@ -963,7 +963,7 @@ export default function SellForm({ initialCategory = '' }: { initialCategory?: s
                 {isDealer && (
                   <div className="space-y-4">
                     <p className="text-xs text-text-secondary">
-                      Same listing fee as a private seller. The listing is marked as a dealer listing and carries the standard dealer disclosures. Listing several cars? <a href="/contact" className="font-semibold text-accent">Ask about a package</a>.
+                      Same listing fee as a private seller. The listing is marked as a dealer listing and carries the standard dealer disclosures. The dealership can be listed in the directory too: <a href="/services/apply?category=dealer" className="font-semibold text-accent">add yours</a>. Listing several cars? <a href="/contact" className="font-semibold text-accent">Ask about a package</a>.
                     </p>
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
