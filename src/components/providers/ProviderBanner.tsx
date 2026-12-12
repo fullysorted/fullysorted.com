@@ -1,8 +1,9 @@
-import Image from 'next/image';
+import { FittedImage } from './FittedImage';
 import { DEFAULT_FOCUS, normalizeFocus, resolveBanner } from '@/lib/provider-images';
 
 /**
- * The wide slot. The shop's own photo, cropped around the point they tapped;
+ * The wide slot. The shop's own photo, cropped around the point they tapped
+ * (a logo uploaded here is shown whole instead; see FittedImage);
  * failing that the first gallery photo; failing that the trade's stock photo,
  * which only older rows can reach.
  */
@@ -28,14 +29,13 @@ export function ProviderBanner({
   const { src, own } = resolveBanner({ avatarUrl, gallery, category });
   return (
     <div className={`relative overflow-hidden bg-stone-100 ${className}`}>
-      <Image
+      <FittedImage
         src={src}
         alt={own ? `${name}, work photo` : ''}
-        fill
-        priority={priority}
+        preload={priority}
         sizes={sizes}
-        className="object-cover"
-        style={{ objectPosition: (own && avatarUrl && normalizeFocus(focus)) || DEFAULT_FOCUS }}
+        focus={(own && avatarUrl && normalizeFocus(focus)) || null}
+        fallbackFocus={DEFAULT_FOCUS}
       />
     </div>
   );

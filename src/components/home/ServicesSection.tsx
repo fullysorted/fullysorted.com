@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { TRADE_CATEGORIES, REFERRAL_SERVICES } from "@/lib/service-categories";
-import Image from "next/image";
+import { FittedImage } from "@/components/providers/FittedImage";
 import { OwnershipYearRail, TradeGridPhoto } from "@/components/services/TradeGrid";
 import { categoryLabel } from "@/lib/service-categories";
 import { formatBusinessName, formatLocation } from "@/lib/provider-format";
@@ -82,12 +82,10 @@ export function ServicesSection({ providers = [], total = 0 }: { providers?: Rec
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             <Link href={`/services/${providers[0].slug}`} className="group block lg:col-span-7">
               <div className="relative aspect-[16/10] rounded-2xl overflow-hidden" style={{ background: "#F4F6F5" }}>
-                <Image
+                <FittedImage
                   src={providers[0].avatar_url}
                   alt={`${formatBusinessName(providers[0].business_name)} photo`}
-                  fill
                   sizes="(min-width: 1024px) 58vw, 100vw"
-                  className="object-cover"
                 />
               </div>
               <p className="mt-4 font-display text-2xl leading-tight group-hover:underline underline-offset-4" style={{ color: INK }}>
@@ -102,7 +100,7 @@ export function ServicesSection({ providers = [], total = 0 }: { providers?: Rec
                 <li key={p.slug} style={{ borderBottom: `1px solid ${RULE}` }}>
                   <Link href={`/services/${p.slug}`} className="group flex items-center gap-4 py-4">
                     <span className="relative block w-16 h-16 shrink-0 rounded-xl overflow-hidden" style={{ background: "#F4F6F5" }}>
-                      <Image src={p.avatar_url} alt="" fill sizes="64px" className="object-cover" />
+                      <FittedImage src={p.avatar_url} alt="" sizes="64px" />
                     </span>
                     <span className="min-w-0">
                       <span className="block font-semibold leading-snug group-hover:underline underline-offset-4" style={{ color: INK }}>
