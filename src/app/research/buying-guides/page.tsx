@@ -11,7 +11,7 @@ import {
   Store,
   Wrench,
 } from "lucide-react";
-import { getPublishedModelsWithMeta } from "@/lib/data/models";
+import { getPublishedModelsWithMeta, modelDisplayName } from "@/lib/data/models";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ResearchNav } from "@/components/research/ResearchNav";
 import { PageHero } from "@/components/layout/PageHero";
@@ -261,7 +261,7 @@ function excerpt(raw: unknown, max = EXCERPT_MAX): string | null {
 }
 
 function modelName(m: { make: string; model: string; generation: string | null }): string {
-  return [m.make, m.model, m.generation ? `(${m.generation})` : null].filter(Boolean).join(" ");
+  return modelDisplayName(m);
 }
 
 function yearRange(m: { year_start: number | null; year_end: number | null }): string | null {

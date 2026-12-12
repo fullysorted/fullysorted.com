@@ -1,3 +1,5 @@
+import { generationSuffix } from '@/lib/model-name';
+export { generationSuffix };
 /**
  * Data access for the Research model-history database (Phase 1).
  *
@@ -373,6 +375,5 @@ export function displayGeneration(m: Pick<VehicleModelRow, 'model' | 'generation
 }
 
 export function modelDisplayName(m: Pick<VehicleModelRow, 'make' | 'model' | 'generation'>): string {
-  const gen = displayGeneration(m);
-  return [m.make, m.model, gen && `(${gen})`].filter(Boolean).join(' ');
+  return `${m.make} ${m.model}${generationSuffix(m.model, m.generation)}`;
 }
