@@ -234,7 +234,7 @@ export default function ApplyForm({
     if (!form.businessName.trim()) e.businessName = 'What would an owner search for?';
     if (!form.ownerName.trim()) e.ownerName = 'A name, so we know who to write to.';
     if (!form.category) e.category = 'Pick the trade you are best known for.';
-    if (!form.location.trim()) e.location = 'City and state.';
+    if (!form.location.trim()) e.location = 'City and state, or city and country.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = 'A working email address.';
     if (form.description.trim().length < 20) e.description = 'A sentence or two is plenty.';
     if (!form.avatarUrl) e.avatarUrl = 'One photo. It is the first thing an owner sees.';
@@ -391,7 +391,7 @@ export default function ApplyForm({
               </div>
               <div>
                 <label htmlFor="apply-location" className="block text-sm font-medium text-foreground mb-1.5">Where you are based</label>
-                <input id="apply-location" value={form.location} onChange={(e) => update('location', e.target.value)} placeholder="City, State" className={cls('location')} autoComplete="address-level2" />
+                <input id="apply-location" value={form.location} onChange={(e) => update('location', e.target.value)} placeholder="City, State (or City, Country)" className={cls('location')} autoComplete="address-level2" />
                 <Err k="location" />
               </div>
             </div>
