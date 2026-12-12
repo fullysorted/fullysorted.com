@@ -47,7 +47,11 @@ const ROWS: { label: string; head: string; body: ReactNode }[] = [
         Three packages, from a basic listing to one that stays up until the car sells. You see
         them, with prices, when you list. The first{' '}
         {FREE_LISTINGS_THRESHOLD} cars list free. Dealers and consignment houses pay the same as
-        everyone, and every dealer listing is marked as one. Listing several cars?{' '}
+        everyone, and every dealer listing is marked as one. A dealership joins the directory the same way as any specialist:{' '}
+        <Link href="/services/apply?category=dealer" className="font-semibold underline underline-offset-4" style={{ color: INK }}>
+          list the dealership
+        </Link>
+        . Listing several cars?{' '}
         <Link href="/contact" className="font-semibold underline underline-offset-4" style={{ color: INK }}>
           Ask about a package
         </Link>
