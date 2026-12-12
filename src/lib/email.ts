@@ -455,8 +455,8 @@ export async function sendProviderInvite(d: ProviderInviteData) {
       accent: "#1E6091",
       heading: "Your page is built. You decide if it goes live.",
       bodyHtml: `<p>${firstName ? `Hi ${esc(firstName)},` : "Hi,"}</p>
-        <p>Chris Peterson here, San Diego. 26 years in collector cars, and co-chairman of the La Jolla Concours d'Elegance.</p>
-        <p>Every week somebody asks me who they should trust with their car. I built Fully Sorted so I would have a better answer than whoever I could remember that day. It is a national directory of the people who do the work, trade by trade. An owner finds <strong>${esc(d.businessName)}</strong> and gets in touch with you.</p>
+        <p>Every week somebody asks me who they should trust with their car. I have been in collector cars for 26 years, and I was still answering from memory.</p>
+        <p>So I built Fully Sorted. It is a national directory of the people who do the work, trade by trade. An owner finds <strong>${esc(d.businessName)}</strong> and gets in touch with you.</p>
         <p>We put together a page for you, listed under ${esc(categoryLabel(d.category))} in ${esc(d.location)}, from public information. It is not live, and it stays that way until you say otherwise.</p>
         <p>Have a look. It takes about thirty seconds, and there are three buttons:</p>
         <p style="margin:12px 0 0 0;"><strong>Yes, this is mine: claim it.</strong> Live right away, and we send you a link to fix details and add photos.<br/>
@@ -464,7 +464,7 @@ export async function sendProviderInvite(d: ProviderInviteData) {
         <strong>No thanks, remove me.</strong> It comes down and you never hear from us again.</p>
         <p>The first 500 shops are founding members and keep the directory listing free for life. Reviews come only from owners who used you, you can answer every one, and nobody can pay to rank above you.</p>
         <p>If we got something wrong about the shop, reply and I will fix it.</p>
-        <p>Chris</p>`,
+        <p>Chris Peterson</p>`,
       ctaLabel: "See your page",
       ctaUrl: d.claimUrl,
       footerHtml: PROVIDER_EMAIL_FOOTER,
