@@ -89,6 +89,20 @@ export async function register() {
     );
   }
 
+  // US only for now (2026-12-12). The one shop abroad that was live moves to
+  // the outside_us status: off the directory, kept in /admin/providers under
+  // "Outside US". Only ever touches an 'active' row, so it runs once and then
+  // matches nothing. Delete this block when the UK opens.
+  try {
+    const { neon } = await import('@neondatabase/serverless');
+    const sql = neon(process.env.DATABASE_URL);
+    await sql`UPDATE service_providers SET status = 'outside_us', updated_at = NOW()
+              WHERE slug = '22-motors-expert-car-body-repairs-motor-insurance-claims-in-surrey-01c60k'
+                AND status = 'active'`;
+  } catch (err) {
+    console.error('[Fully Sorted] could not move the outside-US provider:', err);
+  }
+
   // ─────────────────────────────────────────────────────────────────────────
   // USERS -- the identity spine (2026-09-06). ORM-CRITICAL.
   //

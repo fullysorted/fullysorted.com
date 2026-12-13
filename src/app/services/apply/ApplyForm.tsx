@@ -11,6 +11,7 @@ import { ProviderMark } from '@/components/providers/ProviderMark';
 import type { LogoKind } from '@/lib/provider-images';
 import { trackGaEvent } from '@/components/analytics/GoogleAnalytics';
 import { BotTrap, useBotTrap } from '@/components/BotTrap';
+import { US_STATE_OPTIONS, US_ONLY_SHOPS, usStateCode } from '@/lib/provider-format';
 
 /**
  * 2026-10-05: the four-step wizard is gone. Since the claim model (we build the
@@ -216,6 +217,10 @@ export default function ApplyForm({
     businessName: '', ownerName: '', category: presetCategory, location: '', email: '',
     description: '', avatarUrl: '', bannerFocus: '50% 35%', logoUrl: '', logoKind: 'logo' as LogoKind,
   });
+  // US only for now: city is typed, state is picked, and the two are joined
+  // into the one `location` string the API and the directory already use.
+  const [city, setCity] = useState('');
+  const [usState, setUsState] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -234,7 +239,7 @@ export default function ApplyForm({
     if (!form.businessName.trim()) e.businessName = 'What would an owner search for?';
     if (!form.ownerName.trim()) e.ownerName = 'A name, so we know who to write to.';
     if (!form.category) e.category = 'Pick the trade you are best known for.';
-    if (!form.location.trim()) e.location = 'City and state.';
+    if (!city.trim() || !usStateCode(usState)) e.location = 'City and state.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = 'A working email address.';
     if (form.description.trim().length < 20) e.description = 'A sentence or two is plenty.';
     if (!form.avatarUrl) e.avatarUrl = 'One photo. It is the first thing an owner sees.';
@@ -258,6 +263,7 @@ export default function ApplyForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
+          location: `${city.trim()}, ${usState}`,
           website: normalizeWebsite(''),
           workSettings: [],
           serviceTypes: [],
@@ -391,7 +397,16 @@ export default function ApplyForm({
               </div>
               <div>
                 <label htmlFor="apply-location" className="block text-sm font-medium text-foreground mb-1.5">Where you are based</label>
-                <input id="apply-location" value={form.location} onChange={(e) => update('location', e.target.value)} placeholder="City, State" className={cls('location')} autoComplete="address-level2" />
+                <div className="grid grid-cols-2 gap-2">
+                  <input id="apply-location" value={city} onChange={(e) => { setCity(e.target.value); update('location', e.target.value); }} placeholder="City" className={cls('location')} autoComplete="address-level2" />
+                  <select aria-label="State" value={usState} onChange={(e) => { setUsState(e.target.value); update('location', city); }} className={cls('location')} autoComplete="address-level1">
+                    <option value="">State</option>
+                    {US_STATE_OPTIONS.map(([code, name]) => (
+                      <option key={code} value={code}>{name}</option>
+                    ))}
+                  </select>
+                </div>
+                <p className="text-xs text-text-secondary mt-1.5">{US_ONLY_SHOPS}</p>
                 <Err k="location" />
               </div>
             </div>

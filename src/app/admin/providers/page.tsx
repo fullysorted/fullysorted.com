@@ -33,7 +33,9 @@ interface Provider {
   updated_at: string;
 }
 
-const STATUS_OPTIONS = ["all", "pending", "active", "paused", "rejected"];
+// outside_us (2026-12-12): shops abroad, held off the site until their country opens.
+const STATUS_OPTIONS = ["all", "pending", "active", "paused", "rejected", "outside_us"];
+const STATUS_LABELS: Record<string, string> = { outside_us: "Outside US" };
 
 const STATUS_COLORS: Record<string, { color: string; bg: string }> = {
   active:   { color: "#16a34a", bg: "#dcfce7" },
@@ -49,7 +51,7 @@ function StatusBadge({ status }: { status: string }) {
       className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold"
       style={{ color: s.color, backgroundColor: s.bg }}
     >
-      {status.charAt(0).toUpperCase() + status.slice(1)}
+      {STATUS_LABELS[status] || status.charAt(0).toUpperCase() + status.slice(1)}
     </span>
   );
 }
@@ -174,8 +176,8 @@ function ProvidersContent() {
       )}
 
       {/* Stat chips */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {["pending", "active", "paused", "rejected"].map((s) => {
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        {["pending", "active", "paused", "rejected", "outside_us"].map((s) => {
           const isActive = statusFilter === s;
           return (
             <button
@@ -187,7 +189,7 @@ function ProvidersContent() {
               style={isActive ? { backgroundColor: "#fef2ee" } : {}}
             >
               <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
-                {s}
+                {STATUS_LABELS[s] || s}
               </p>
               <p className="text-2xl font-bold text-foreground mt-1">{counts[s] || 0}</p>
             </button>
@@ -216,7 +218,7 @@ function ProvidersContent() {
               }`}
               style={statusFilter === s ? { backgroundColor: "#C1440E" } : {}}
             >
-              {s.charAt(0).toUpperCase() + s.slice(1)}
+              {STATUS_LABELS[s] || s.charAt(0).toUpperCase() + s.slice(1)}
             </button>
           ))}
         </div>

@@ -11,7 +11,7 @@ import { isBlobImageUrl, PHOTO_REQUIRED_MESSAGE } from '@/lib/images';
 import { normalizeWorkSettings, normalizeTeamSize, radiusForSettings } from '@/lib/work-settings';
 
 // Cap a free-text field to a sane length to prevent abuse / DB bloat.
-import { formatBusinessName, formatLocation } from '@/lib/provider-format';
+import { formatBusinessName, formatLocation, isUsLocation } from '@/lib/provider-format';
 
 const cap = (v: unknown, n: number): string | null => {
   if (v === null || v === undefined) return null;
@@ -178,6 +178,15 @@ export async function POST(request: NextRequest) {
     if (!businessName || !ownerName || !category || !location || !email || !description) {
       return NextResponse.json(
         { error: 'Business name, owner name, category, location, email, and description are required' },
+        { status: 400 }
+      );
+    }
+
+    // US only for now (2026-12-12). The form offers US states only; this is
+    // the same rule for anything that posts here without the form.
+    if (!isUsLocation(String(location))) {
+      return NextResponse.json(
+        { error: 'Fully Sorted lists US shops only for now. Enter a city and a US state.' },
         { status: 400 }
       );
     }

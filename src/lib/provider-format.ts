@@ -79,3 +79,30 @@ export function formatLocation(raw: string | null | undefined): string {
   const oneCase = !letters || letters === letters.toLowerCase() || letters === letters.toUpperCase();
   return [oneCase ? titleCase(place) : place, ...rest].join(', ');
 }
+
+
+// ─── US only, for now (2026-12-12) ─────────────────────────────────────────
+// The directory and the marketplace take US shops and US cars only. These are
+// the one definition of "in the US" that the forms and the API routes share.
+
+/** [code, name] pairs, alphabetical by name, for a state <select>. */
+export const US_STATE_OPTIONS: [string, string][] = Object.entries(STATE_NAMES)
+  .map(([name, code]): [string, string] => [code, titleCase(name)])
+  .sort((a, b) => a[1].localeCompare(b[1]));
+
+/** "ca", "CA" or "California" -> "CA". Anything that is not a US state -> ''. */
+export function usStateCode(raw: string | null | undefined): string {
+  const s = (raw ?? '').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  if (US_STATES.has(s.toUpperCase())) return s.toUpperCase();
+  return STATE_NAMES[s.toLowerCase()] ?? '';
+}
+
+/** True when a location reads "City, ST" with a real US state after the comma. */
+export function isUsLocation(raw: string | null | undefined): boolean {
+  const m = formatLocation(raw).match(/^.*[a-z].*,\s*([A-Z]{2})$/i);
+  return !!m && US_STATES.has(m[1].toUpperCase());
+}
+
+export const US_ONLY_SHOPS = 'US shops only for now.';
+export const US_ONLY_CARS = 'US cars only for now.';

@@ -14,6 +14,7 @@ import PhotoUploader from '@/components/upload/PhotoUploader';
 import { LISTING_TIERS, type ListingTier, getMaxPhotos } from '@/lib/listing-tiers';
 import { SELLER_TYPES, DEALER_ATTESTATION, type SellerType } from '@/lib/dealer';
 import { generationSuffix } from '@/lib/model-name';
+import { US_STATE_OPTIONS, US_ONLY_CARS, usStateCode } from '@/lib/provider-format';
 
 const CATEGORIES: readonly string[] = LISTING_CATEGORIES;
 const TRANSMISSIONS = ['Manual', 'Automatic'];
@@ -788,11 +789,25 @@ export default function SellForm({ initialCategory = '' }: { initialCategory?: s
             </div>
           </div>
 
-          <div>
-            <label className={labelClass}>Asking price *</label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary font-mono text-lg">$</span>
-              <input type="number" value={form.price} onChange={(e) => updateField('price', e.target.value)} placeholder="74500" className={`${inputClass} pl-8 font-mono text-lg`} />
+          <div className="grid grid-cols-3 gap-4">
+            <div className="col-span-2">
+              <label className={labelClass}>Asking price *</label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary font-mono text-lg">$</span>
+                <input type="number" value={form.price} onChange={(e) => updateField('price', e.target.value)} placeholder="74500" className={`${inputClass} pl-8 font-mono text-lg`} />
+              </div>
+            </div>
+            {/* US only for now (2026-12-12): the state is picked, never typed,
+                so a car abroad cannot be listed by leaving a field vague. */}
+            <div>
+              <label htmlFor="sell-state" className={labelClass}>State *</label>
+              <select id="sell-state" value={usStateCode(form.state)} onChange={(e) => updateField('state', e.target.value)} className={`${inputClass} text-lg`} autoComplete="address-level1">
+                <option value="">Choose</option>
+                {US_STATE_OPTIONS.map(([code, name]) => (
+                  <option key={code} value={code}>{name}</option>
+                ))}
+              </select>
+              <p className="text-xs text-text-secondary mt-1.5">{US_ONLY_CARS}</p>
             </div>
           </div>
 
@@ -916,14 +931,10 @@ export default function SellForm({ initialCategory = '' }: { initialCategory?: s
             </More>
 
             <More title="Where the car is" hint="Buyers filter by it. City is enough.">
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className={labelClass}>City</label>
                   <input type="text" value={form.city} onChange={(e) => updateField('city', e.target.value)} placeholder="San Diego" className={inputClass} />
-                </div>
-                <div>
-                  <label className={labelClass}>State</label>
-                  <input type="text" value={form.state} onChange={(e) => updateField('state', e.target.value)} placeholder="CA" className={inputClass} />
                 </div>
                 <div>
                   <label className={labelClass}>ZIP</label>
@@ -1211,9 +1222,12 @@ export default function SellForm({ initialCategory = '' }: { initialCategory?: s
                 {submitError}
               </div>
             )}
+            {!usStateCode(form.state) && (
+              <p className="text-stone-300 text-sm mb-3">Pick the state the car is in, back on the first step.</p>
+            )}
             <button
               onClick={handleSubmitAndPay}
-              disabled={isSubmitting || !form.year || !form.make || !form.model || !form.price || !dealerReady}
+              disabled={isSubmitting || !form.year || !form.make || !form.model || !form.price || !usStateCode(form.state) || !dealerReady}
               className="w-full flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-white px-6 py-4 rounded-xl font-semibold text-lg transition disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
             >
               {isSubmitting ? (

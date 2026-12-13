@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rate-limit";
+import { isUsLocation } from "@/lib/provider-format";
 import { deliver, undeliverableResponse } from "@/lib/submissions";
 import { getOrCreateUserByEmail } from '@/lib/identity';
 
@@ -28,6 +29,14 @@ export async function POST(request: NextRequest) {
     if (!businessName || !ownerName || !category || !location || !email || !specialties) {
       return NextResponse.json(
         { error: "Missing required fields" },
+        { status: 400 }
+      );
+    }
+
+    // US only for now (2026-12-12).
+    if (!isUsLocation(String(location))) {
+      return NextResponse.json(
+        { error: "Fully Sorted lists US shops only for now. Enter a city and a US state." },
         { status: 400 }
       );
     }

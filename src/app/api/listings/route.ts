@@ -3,6 +3,7 @@ import { normalizeSellerType } from '@/lib/dealer';
 import { FREE_LISTINGS_THRESHOLD } from '@/lib/listing-tiers';
 import { rateLimit } from '@/lib/rate-limit';
 import { isMuse } from '@/lib/muse-auth';
+import { usStateCode } from '@/lib/provider-format';
 import { resolveCurrentUser } from '@/lib/identity';
 
 // Cap free-text input to prevent abuse / DB bloat / content-injection payloads.
@@ -82,7 +83,7 @@ export async function POST(request: NextRequest) {
     const {
       year, make, model, trim, price, mileage, transmission, engine,
       drivetrain, exteriorColor, interiorColor, bodyStyle, category,
-      city, state, zipCode, description, aiDescription, highlights,
+      city, state: rawState, zipCode, description, aiDescription, highlights,
       chrisTake, photos, tier,
       vin, chassis, engineNumber, matchingNumbers, provenance,
       sellerType: rawSellerType, dealerName, dealerLicense, dealerFeesNote, dealerAttested,
@@ -104,6 +105,17 @@ export async function POST(request: NextRequest) {
     if (!year || !make || !model || !price) {
       return NextResponse.json(
         { error: 'Year, make, model, and price are required' },
+        { status: 400 }
+      );
+    }
+
+    // US only for now (2026-12-12): a listing names the US state the car is
+    // in. Muse requests land pending for admin review, so a missing state is
+    // let through there, but a state that is not a US state never is.
+    const state = usStateCode(rawState);
+    if (!state && (!muse || (rawState && String(rawState).trim()))) {
+      return NextResponse.json(
+        { error: 'Listings are US only for now. Pick the state the car is in.' },
         { status: 400 }
       );
     }

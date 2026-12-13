@@ -34,37 +34,20 @@ export default async function ModelsIndexPage() {
       hero_photo: m.hero_photo ?? null,
   }));
 
-  // The figures beside the title. Counted from what is published, never
-  // rounded up; the panel goes when there is nothing to count.
-  const makeCount = new Set(models.map((m) => m.slug.split("/")[0])).size;
-  const sourceCount = models.reduce((n, m) => n + (m.source_count ?? 0), 0);
-  const stats = [
-    { value: models.length, label: models.length === 1 ? "Model history" : "Model histories" },
-    { value: makeCount, label: makeCount === 1 ? "Make" : "Makes" },
-    ...(sourceCount > 0 ? [{ value: sourceCount, label: "Sources cited" }] : []),
-  ];
+  // The one figure beside the title: how many histories are published.
+  // Counted from the database on each revalidate, never typed in; it goes
+  // when there is nothing to count.
   const statsPanel = models.length > 0 ? (
-    <div className="lg:border-l lg:pl-8" style={{ borderColor: RULE }}>
-      <dl className="grid grid-cols-3 lg:grid-cols-1">
-        {stats.map((st, i) => (
-          <div
-            key={st.label}
-            className={`flex flex-col-reverse lg:py-4 ${i > 0 ? "border-l pl-4 lg:border-l-0 lg:pl-0 lg:border-t" : "lg:pt-0"}`}
-            style={{ borderColor: RULE }}
-          >
-            <dt className="mt-2 text-[10.5px] uppercase" style={{ fontFamily: MONO, letterSpacing: "0.12em", color: MUTED }}>
-              {st.label}
-            </dt>
-            <dd className="font-display tracking-tight text-3xl sm:text-4xl leading-none" style={{ color: INK }}>
-              {st.value.toLocaleString()}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="hidden lg:block border-t pt-4 text-[13px] leading-relaxed" style={{ color: MUTED, borderColor: RULE }}>
-        Every claim cited. Disputed figures flagged, not smoothed over.
-      </p>
-    </div>
+    <dl className="lg:border-l lg:pl-8" style={{ borderColor: RULE }}>
+      <div className="flex flex-col-reverse">
+        <dt className="mt-2 text-[10.5px] uppercase" style={{ fontFamily: MONO, letterSpacing: "0.12em", color: MUTED }}>
+          {models.length === 1 ? "Model history" : "Model histories"}
+        </dt>
+        <dd className="font-display tracking-tight text-3xl sm:text-4xl leading-none" style={{ color: INK }}>
+          {models.length.toLocaleString()}
+        </dd>
+      </div>
+    </dl>
   ) : null;
 
   const itemListSchema = {
