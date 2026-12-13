@@ -33,6 +33,11 @@ registered, one held for a second research pass.
    per run. Confirm no file with that stem exists, unless the row's notes
    begin with UPGRADE, in which case the writer works from the existing file
    under spec section 12.
+   **Empty queue (Chris, 2026-12-12): do not stop.** If no row is `queued`,
+   the orchestrator adds ten rows itself and carries on the same morning.
+   Pick US-market cars with no seed file (`ls src/lib/data`), favoring
+   gaps beside published pages and high US ownership-search demand, no
+   two from one make in a row. Say in the report which rows were added.
 3. Launch one writer per car in the background, model Opus, with the brief
    under "Writer brief". Give each the row's slug, file stem, export name,
    make, model, generation, years and scope notes.
@@ -70,7 +75,8 @@ registered, one held for a second research pass.
     - Anything held, and why.
     - What Chris does next: open `/admin/models`, press "Seed new histories",
       review, publish.
-    - Chris's Take questions, three per car, from the writers' receipts.
+    - No Chris's Take questions in the report (Chris, 2026-12-12), whatever
+      the scheduled task's prompt says.
     - Post drafts for each car (see "Posts").
 
 Never: touch any file outside the three named in step 8, change a price or fee
