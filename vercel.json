@@ -11,6 +11,10 @@
     {
       "path": "/api/cron/lead-checkins",
       "schedule": "30 17 * * *"
+    },
+    {
+      "path": "/api/cron/seed-histories",
+      "schedule": "30 13 * * *"
     }
   ]
 }
