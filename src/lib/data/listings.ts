@@ -1,4 +1,5 @@
 import type { Vehicle } from '@/lib/sample-data';
+import { LISTING_NO_PHOTO } from '@/lib/listing-photo';
 
 // Active marketplace listings as Vehicle rows, newest first. Shared by
 // /browse, /projects and the /for-sale hub so all three read the same cars.
@@ -23,7 +24,7 @@ export async function getActiveVehicles(limit = 100): Promise<Vehicle[]> {
       const trim = listing.trim ? ` ${listing.trim}` : '';
       const title = `${listing.year} ${listing.make} ${listing.model}${trim}`.trim();
       const photos: string[] = (listing.photos as string[]) ?? [];
-      const imageUrl = listing.heroPhoto || photos[0] || 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800&q=80';
+      const imageUrl = listing.heroPhoto || photos[0] || LISTING_NO_PHOTO;
       const location = [listing.city, listing.state].filter(Boolean).join(', ') || 'Location not specified';
 
       return {
