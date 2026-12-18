@@ -48,6 +48,7 @@ async function ensureColumns(sql: Awaited<ReturnType<typeof getSql>>) {
   await sql`ALTER TABLE service_providers ADD COLUMN IF NOT EXISTS outreach_prev_status VARCHAR(30)`;
   await sql`ALTER TABLE service_providers ADD COLUMN IF NOT EXISTS outreach_prev_public_status VARCHAR(30)`;
   await sql`ALTER TABLE service_providers ADD COLUMN IF NOT EXISTS outreach_opted_out_at TIMESTAMPTZ`;
+  await sql`ALTER TABLE service_providers ADD COLUMN IF NOT EXISTS claim_first_viewed_at TIMESTAMPTZ`;
   // One shared team login means the console cannot prove WHO edited a row, but
   // it can record the name the rep typed and when — enough for Chris to ask.
   await sql`ALTER TABLE service_providers ADD COLUMN IF NOT EXISTS outreach_last_edited_by VARCHAR(100)`;
@@ -119,7 +120,7 @@ export async function GET(request: NextRequest) {
             instagram, description, specialties, years_in_business,
             status, outreach_status, outreach_sent_at, outreach_responded_at,
             outreach_notes, outreach_added_by, claim_token, slug, created_at, avatar_url,
-            outreach_opted_out_at, clerk_user_id IS NOT NULL AS owner_linked,
+            outreach_opted_out_at, claim_first_viewed_at, clerk_user_id IS NOT NULL AS owner_linked,
             outreach_last_edited_by, outreach_last_edited_at,
             work_settings, team_size, service_radius_miles, service_types,
             logo_url, logo_kind, banner_focus

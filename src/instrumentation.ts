@@ -48,6 +48,7 @@ export async function register() {
     const sql = neon(process.env.DATABASE_URL);
     await sql`ALTER TABLE service_providers ADD COLUMN IF NOT EXISTS outreach_sent_at TIMESTAMP`;
     await sql`ALTER TABLE service_providers ADD COLUMN IF NOT EXISTS outreach_responded_at TIMESTAMP`;
+    await sql`ALTER TABLE service_providers ADD COLUMN IF NOT EXISTS claim_first_viewed_at TIMESTAMPTZ`;
     await sql`ALTER TABLE service_providers ADD COLUMN IF NOT EXISTS account_link_token VARCHAR(64)`;
     await sql`ALTER TABLE service_providers ADD COLUMN IF NOT EXISTS account_link_sent_at TIMESTAMP`;
     await sql`ALTER TABLE service_providers ADD COLUMN IF NOT EXISTS account_link_expires_at TIMESTAMP`;
