@@ -60,6 +60,24 @@ async function getAlreadyClaimedProvider(token: string): Promise<Provider | null
   }
 }
 
+// Stamps the first time an emailed claim link is opened, so an invite batch
+// can be read as sent, opened, claimed. Raw SQL on purpose: the column is not
+// in schema.ts, so no ORM query selects it. A mail scanner that prefetches
+// links sets it too, so the count is an upper bound on real opens.
+async function stampFirstView(id: number) {
+  if (!process.env.DATABASE_URL) return;
+  try {
+    const { neon } = await import('@neondatabase/serverless');
+    const sql = neon(process.env.DATABASE_URL);
+    await sql`
+      UPDATE service_providers SET claim_first_viewed_at = NOW()
+      WHERE id = ${id} AND claim_first_viewed_at IS NULL
+    `;
+  } catch {
+    // Column not there yet on an older table. The page still renders.
+  }
+}
+
 export const metadata = {
   // Single-use claim URL — never index it, and never follow the token out
   // into a crawler's link graph.
@@ -72,6 +90,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ token: s
   const { token } = await params;
   const provider = (await getProvider(token)) ?? (await getAlreadyClaimedProvider(token));
   if (!provider) notFound();
+  await stampFirstView(provider.id);
 
   // Second click after the owner asked to be taken off.
   if (provider.outreach_status === 'declined') {
