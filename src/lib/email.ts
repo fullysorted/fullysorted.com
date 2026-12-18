@@ -20,7 +20,7 @@ const REPLY_TO = "chris@fullysorted.com";
 // CAN-SPAM §7704(a)(5)(A)(iii): commercial email must carry a valid physical
 // postal address. There is no B2B exemption. Override per-environment if needed.
 const POSTAL_ADDRESS =
-  process.env.FS_POSTAL_ADDRESS || "3532 Don Lorenzo, San Diego, CA 92117";
+  process.env.FS_POSTAL_ADDRESS || "2512 Clairemont Drive #115, San Diego, CA 92117";
 
 type EmailPayload = {
   to?: string;
@@ -289,7 +289,7 @@ function orderShell(opts: {
       </div>
       <p style="text-align:center;font-size:12px;color:#9a9a8a;margin-top:16px;line-height:1.7;">
         ${opts.footerHtml || "Fully Sorted · fullysorted.com"}<br/>
-        ${POSTAL_ADDRESS}
+        <span style="font-size:10px;">${POSTAL_ADDRESS}</span>
       </p>
     </div>`;
 }
@@ -918,7 +918,7 @@ function wantedShell(title: string, inner: string): string {
       <div style="background:#fff;border:1px solid #e5e5e0;border-top:none;border-radius:0 0 12px 12px;padding:24px;font-size:15px;line-height:1.55;">
         ${inner}
       </div>
-      <p style="text-align:center;font-size:12px;color:#9a9a8a;margin-top:16px;">Fully Sorted · fullysorted.com · ${esc(POSTAL_ADDRESS)}</p>
+      <p style="text-align:center;font-size:12px;color:#9a9a8a;margin-top:16px;">Fully Sorted · fullysorted.com · <span style="font-size:10px;">${esc(POSTAL_ADDRESS)}</span></p>
     </div>`;
 }
 
@@ -1051,7 +1051,7 @@ export async function sendNewsletterConfirm(d: { to: string; token: string; inte
         <a href="${confirm}" style="display:inline-block;background:#1C8C87;color:#fff;padding:13px 26px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;margin:6px 0 16px;">Yes, sign me up</a>
         <p style="margin:0;font-size:13px;color:#6b6b5e;">Didn't ask for this? Ignore it and you'll never hear from us again. Or <a href="${unsub}" style="color:#6b6b5e;">remove this address</a> now.</p>
       </div>
-      <p style="text-align:center;font-size:12px;color:#9a9a8a;margin-top:16px;">Fully Sorted · fullysorted.com · ${esc(POSTAL_ADDRESS)}</p>
+      <p style="text-align:center;font-size:12px;color:#9a9a8a;margin-top:16px;">Fully Sorted · fullysorted.com · <span style="font-size:10px;">${esc(POSTAL_ADDRESS)}</span></p>
     </div>`,
   });
 }
