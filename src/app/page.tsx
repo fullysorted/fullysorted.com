@@ -1,4 +1,5 @@
 import { FoundingBand } from "@/components/home/FoundingBand";
+import { LISTING_NO_PHOTO } from "@/lib/listing-photo";
 import { Hero, type FeaturedModel } from "@/components/home/Hero";
 import { getPublishedModels } from "@/lib/data/models";
 import { toSearchModels, type SearchModel } from "@/lib/search-intent";
@@ -49,7 +50,7 @@ async function getActiveListings(): Promise<Vehicle[]> {
       const imageUrl =
         listing.heroPhoto ||
         photos[0] ||
-        "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800&q=80";
+        LISTING_NO_PHOTO;
       const location =
         [listing.city, listing.state].filter(Boolean).join(", ") ||
         "Location not specified";

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LISTING_NO_PHOTO } from "@/lib/listing-photo";
 import { notFound } from "next/navigation";
 import { sampleVehicles, type Vehicle } from "@/lib/sample-data";
 import { serializeJsonLd } from "@/lib/escape-html";
@@ -20,7 +21,7 @@ function dbListingToVehicle(listing: any): Vehicle {
   const title = `${year} ${make} ${model}${trim}`.trim();
 
   const photos: string[] = listing.photos ?? [];
-  const imageUrl = listing.heroPhoto || photos[0] || 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800&q=80';
+  const imageUrl = listing.heroPhoto || photos[0] || LISTING_NO_PHOTO;
 
   const city = listing.city ?? '';
   const state = listing.state ?? '';
