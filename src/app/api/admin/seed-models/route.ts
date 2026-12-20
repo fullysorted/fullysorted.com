@@ -201,6 +201,8 @@ import { seed300zxZ31 } from '@/lib/data/model-seed-300zx-z31';
 import { seedSClassW126 } from '@/lib/data/model-seed-s-class-w126';
 import { seedFSeries197379 } from '@/lib/data/model-seed-f-series-1973-79';
 import { seed911197477 } from '@/lib/data/model-seed-911-1974-77';
+import { seedSupraA70 } from '@/lib/data/model-seed-supra-a70';
+import { seedFiero } from '@/lib/data/model-seed-fiero';
 // All researched model drafts to seed (status='draft' for human review).
 // Ferrari wave (2026-09-02) sits at indices 73-84: seed with ?offset=73&limit=6 then ?offset=79&limit=6.
 const SEEDS = [seed964, seed240z, seed993, seedE30M3, seed308, seedSupraA80, seedNsx, seedCorvetteC2, seedMustang1stGen, seed930Turbo, seedRx7Fd, seedETypeS1, seedBronco1stGen, seedFj40, seedW113Pagoda, seedBmw2002, seedSkylineR34, seedCountach, seedTestarossa, seedShelbyCobra, seedDeLoreanDmc12, seedBmwIsetta, seedAmphicar770, seed356, seedCitroenDs,
@@ -239,6 +241,7 @@ const SEEDS = [seed964, seed240z, seed993, seedE30M3, seed308, seedSupraA80, see
   seedRx7Fb, seedCamaro3rdGen,
   seed300zxZ31, seedSClassW126,
   seedFSeries197379, seed911197477,
+  seedSupraA70, seedFiero,
 ];
 
 // Auth: header x-admin-secret OR signed fs_admin session cookie (matches other admin routes).
