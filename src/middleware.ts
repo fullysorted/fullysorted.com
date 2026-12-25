@@ -20,9 +20,17 @@ export default async function middleware(request: NextRequest) {
     // Trimmed, matching /api/admin/auth and lib/session-token.ts. An ADMIN_SECRET
     // stored with a trailing newline would otherwise never verify the session
     // the login route just signed, and every admin page would bounce back to /admin.
-    const adminSecret = process.env.ADMIN_SECRET?.trim();
+    // ADMIN_SECRET_2 is the optional second admin password (lib/session-token.ts).
+    const adminSecrets = [process.env.ADMIN_SECRET, process.env.ADMIN_SECRET_2]
+      .map((s) => s?.trim())
+      .filter((s): s is string => !!s);
 
-    if (!(await verifySessionTokenEdge(cookie?.value, 'admin', adminSecret))) {
+    let signedIn = false;
+    for (const s of adminSecrets) {
+      if (await verifySessionTokenEdge(cookie?.value, 'admin', s)) signedIn = true;
+    }
+
+    if (!signedIn) {
       const loginUrl = new URL('/admin', request.url);
       loginUrl.searchParams.set('redirect', pathname);
       return NextResponse.redirect(loginUrl);

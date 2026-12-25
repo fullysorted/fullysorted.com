@@ -49,7 +49,32 @@ export function verifySessionToken(token: string | undefined, scope: SessionScop
   return safeEqual(sig, sign(secret, `${s}.${expStr}`));
 }
 
-const adminSecret = () => process.env.ADMIN_SECRET?.trim() || undefined;
+/**
+ * Every admin password in force: ADMIN_SECRET, plus ADMIN_SECRET_2 when it is
+ * set. The second one exists so a second person can run /admin on a password
+ * of his own. A session is signed with the password it was opened with, so
+ * deleting ADMIN_SECRET_2 in Vercel (and redeploying) ends that person's
+ * access and every session he has open, without touching ADMIN_SECRET.
+ * Trimmed, for the pasted-newline reason given in /api/admin/auth.
+ */
+export function adminSecrets(): string[] {
+  return [process.env.ADMIN_SECRET, process.env.ADMIN_SECRET_2]
+    .map((s) => s?.trim())
+    .filter((s): s is string => !!s);
+}
+
+/** The admin password this string matches, or undefined. */
+export function matchAdminSecret(supplied: string): string | undefined {
+  // No early exit: compare against each, so timing does not say which matched.
+  let hit: string | undefined;
+  for (const s of adminSecrets()) if (safeEqual(supplied, s)) hit = hit ?? s;
+  return hit;
+}
+
+function isAdminSession(token: string | undefined): boolean {
+  return adminSecrets().some((s) => verifySessionToken(token, 'admin', s));
+}
+
 const teamSecret = () => process.env.TEAM_SECRET?.trim() || undefined;
 
 /**
@@ -58,16 +83,15 @@ const teamSecret = () => process.env.TEAM_SECRET?.trim() || undefined;
  * the browser never sends it).
  */
 export function isAdminRequest(request: NextRequest | Request): boolean {
-  const secret = adminSecret();
-  if (!secret) return false;
+  if (adminSecrets().length === 0) return false;
   const header = request.headers.get('x-admin-secret')?.trim();
-  if (header && safeEqual(header, secret)) return true;
+  if (header && matchAdminSecret(header)) return true;
   const token = 'cookies' in request ? (request as NextRequest).cookies.get(ADMIN_COOKIE)?.value : undefined;
-  return verifySessionToken(token, 'admin', secret);
+  return isAdminSession(token);
 }
 
 /** Team console access: a valid team session, or an admin session. */
 export function isTeamRequest(request: NextRequest): boolean {
   if (verifySessionToken(request.cookies.get(TEAM_COOKIE)?.value, 'team', teamSecret())) return true;
-  return verifySessionToken(request.cookies.get(ADMIN_COOKIE)?.value, 'admin', adminSecret());
+  return isAdminSession(request.cookies.get(ADMIN_COOKIE)?.value);
 }
