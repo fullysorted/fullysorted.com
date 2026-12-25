@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { rateLimit } from '@/lib/rate-limit';
-import { ADMIN_COOKIE, SESSION_MAX_AGE, makeSessionToken, safeEqual } from '@/lib/session-token';
+import { ADMIN_COOKIE, SESSION_MAX_AGE, makeSessionToken, adminSecrets, matchAdminSecret } from '@/lib/session-token';
 
 export async function POST(request: NextRequest) {
   // The admin key is a single shared password on a live site and this endpoint
@@ -20,11 +20,13 @@ export async function POST(request: NextRequest) {
   // character the login box cannot produce, so every attempt reads as "wrong
   // key" and the console locks its owner out. The team login already learned
   // this lesson; the admin login had not.
-  const adminSecret = process.env.ADMIN_SECRET?.trim();
+  //
+  // Two passwords can be in force: ADMIN_SECRET and, when set, ADMIN_SECRET_2
+  // (a second person's own). See adminSecrets() in lib/session-token.ts.
 
   // A server misconfiguration is not a wrong password. Say which it is, or the
   // next fifteen minutes go into retyping a key that was never going to work.
-  if (!adminSecret) {
+  if (adminSecrets().length === 0) {
     return NextResponse.json(
       { error: 'ADMIN_SECRET is not set on this deployment.' },
       { status: 503 },
@@ -32,14 +34,15 @@ export async function POST(request: NextRequest) {
   }
 
   const supplied = typeof secret === 'string' ? secret.trim() : '';
-  if (!safeEqual(supplied, adminSecret)) {
+  const adminSecret = supplied ? matchAdminSecret(supplied) : undefined;
+  if (!adminSecret) {
     return NextResponse.json({ error: 'Invalid secret' }, { status: 401 });
   }
 
   const cookieStore = await cookies();
   // The cookie carries a signed, expiring session token (never the secret),
-  // keyed by the TRIMMED secret, which is what middleware and the API route
-  // helpers in lib/session-token.ts verify against.
+  // keyed by the TRIMMED secret that was typed, which is what middleware and
+  // the API route helpers in lib/session-token.ts verify against.
   cookieStore.set(ADMIN_COOKIE, makeSessionToken('admin', adminSecret), {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
