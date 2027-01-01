@@ -225,6 +225,8 @@ import { seedFSeries198796 } from '@/lib/data/model-seed-f-series-1987-96';
 import { seedGolfGtiMk2 } from '@/lib/data/model-seed-golf-gti-mk2';
 import { seedCamaro4thGen } from '@/lib/data/model-seed-camaro-4th-gen';
 import { seedGs196572 } from '@/lib/data/model-seed-gs-1965-72';
+import { seed4Runner2ndGen } from '@/lib/data/model-seed-4runner-2nd-gen';
+import { seedFirebird4thGen } from '@/lib/data/model-seed-firebird-4th-gen';
 // All researched model drafts to seed (status='draft' for human review).
 // Ferrari wave (2026-09-02) sits at indices 73-84: seed with ?offset=73&limit=6 then ?offset=79&limit=6.
 const SEEDS = [seed964, seed240z, seed993, seedE30M3, seed308, seedSupraA80, seedNsx, seedCorvetteC2, seedMustang1stGen, seed930Turbo, seedRx7Fd, seedETypeS1, seedBronco1stGen, seedFj40, seedW113Pagoda, seedBmw2002, seedSkylineR34, seedCountach, seedTestarossa, seedShelbyCobra, seedDeLoreanDmc12, seedBmwIsetta, seedAmphicar770, seed356, seedCitroenDs,
@@ -274,7 +276,7 @@ const SEEDS = [seed964, seed240z, seed993, seedE30M3, seed308, seedSupraA80, see
   seedFirebird3rdGen, seed3SeriesE36,
   seedCorvetteC7, seedRam198193,
   seedFSeries198796, seedGolfGtiMk2,
-  seedCamaro4thGen, seedGs196572,
+  seedCamaro4thGen, seedGs196572, seed4Runner2ndGen, seedFirebird4thGen,
 ];
 
 // Auth: header x-admin-secret OR signed fs_admin session cookie (matches other admin routes).
